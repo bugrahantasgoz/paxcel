@@ -1,0 +1,76 @@
+{
+  "name": "paxcel",
+  "productName": "Paxcel",
+  "version": "1.0.0",
+  "description": "Excel'in gücü, daha sade bir arayüzle: Excel dosyalarını açan, .paxcel olarak kaydeden hesap tablosu.",
+  "author": "bugrahantasgoz",
+  "license": "MIT",
+  "homepage": "https://github.com/bugrahantasgoz/paxcel",
+  "main": "desktop/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icons": "electron desktop/make-icons.js",
+    "dist": "electron-builder --win",
+    "dist:dir": "electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.paxcel.app",
+    "productName": "Paxcel",
+    "copyright": "Copyright © 2026 bugrahantasgoz",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "index.html",
+      "manifest.webmanifest",
+      "css/**",
+      "js/**",
+      "vendor/**",
+      "icons/**",
+      "desktop/main.js",
+      "desktop/preload.js",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "paxcel",
+        "name": "Paxcel.Workbook",
+        "description": "Paxcel çalışma kitabı",
+        "mimeType": "application/x-paxcel",
+        "icon": "paxcel-file",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Paxcel",
+      "artifactName": "Paxcel-Kurulum-${version}.${ext}",
+      "installerLanguages": [
+        "tr_TR"
+      ],
+      "language": "1055",
+      "include": "build/installer.nsh"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

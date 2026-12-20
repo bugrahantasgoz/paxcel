@@ -262,6 +262,13 @@
   }
 
   async function saveBlob(blob, suggestedName, types, handle) {
+    // Masaüstü uygulaması: yerel kaydet penceresi, dosya yoluna doğrudan yazma
+    if (window.paxDesktop) {
+      const p = (handle && handle.desktopPath) || (await window.paxDesktop.saveDialog(suggestedName, types));
+      if (!p) return null;
+      const r = await window.paxDesktop.writeFile(p, new Uint8Array(await blob.arrayBuffer()));
+      return { desktopPath: r.path, name: r.name };
+    }
     if (window.showSaveFilePicker) {
       try {
         const h = handle || (await window.showSaveFilePicker({ suggestedName, types }));
@@ -307,5 +314,8 @@
     return new Promise((res, rej) => { const t = db.transaction('kv').objectStore('kv').get(key); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); });
   }
 
-  PX.IO = { EXT, MIME, TYPES, parseDelimited, detectDelimiter, csvToWorkbook, toCSV, toPaxcel, fromPaxcel, fromXlsx, toXlsx, openFile, saveBlob, kvSet, kvGet };
+  PX.IO = { EXT, MIME, TYPES, parseDelimited, detectDelimiter, csvToWorkbook, toCSV, toPaxcel, fromPaxcel, fromXlsx, toXlsx, openFile, saveBlob, kvSet, kvGet,
+    /** Kaydetme penceresi var mı (yoksa indirme yapılır, iptal anlaşılamaz) */
+    get hasPicker() { return !!(window.paxDesktop || window.showSaveFilePicker); },
+  };
 })();

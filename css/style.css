@@ -428,3 +428,8 @@ body.drop-hover .drop-overlay { display: flex; }
   .zoom input { display: none; }
   .fmt-dialog, .wiz, .pivot-dialog, .fn-dialog { grid-template-columns: 1fr; height: auto; }
 }
+
+/* ---------- Masaüstü uygulaması: üst çubuk pencere başlığı olarak kullanılır ---------- */
+.desktop #topbar { -webkit-app-region: drag; min-height: 44px; box-sizing: border-box; padding-right: 150px; user-select: none; }
+.desktop.desktop-darwin #topbar { padding-left: 84px; padding-right: 12px; }
+.desktop #topbar button, .desktop #topbar input, .desktop #topbar a, .desktop #topbar select, .desktop #topbar [contenteditable] { -webkit-app-region: no-drag; }

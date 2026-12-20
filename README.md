@@ -1,10 +1,10 @@
 # Paxcel
 
-**Excel'in gücü, daha sade bir arayüzle.** Paxcel tarayıcıda çalışan, kurulum gerektirmeyen bir hesap tablosu uygulamasıdır. Excel dosyalarını açar, kendi `.paxcel` biçiminde kaydeder, istenirse yeniden `.xlsx` olarak dışa aktarır. Formülleri Türkçe açıklar, hataların nedenini söyler, zor işleri sihirbazlarla birkaç tıka indirir.
+**Excel'in gücü, daha sade bir arayüzle.** Paxcel, Windows'a kurulan bir masaüstü hesap tablosu uygulamasıdır; istenirse kurulum yapmadan tarayıcıda da çalışır. Excel dosyalarını açar, kendi `.paxcel` biçiminde kaydeder, istenirse yeniden `.xlsx` olarak dışa aktarır. Formülleri Türkçe açıklar, hataların nedenini söyler, zor işleri sihirbazlarla birkaç tıka indirir.
 
 ![Aylık bütçe şablonu, akıllı panelde formül açıklaması](docs/ekran-butce.jpg)
 
-> *English summary:* Paxcel is a zero-install, browser-based spreadsheet that opens Excel files, saves to its own `.paxcel` format and exports back to `.xlsx`. It explains formulas in plain language, tells you why an error happened, and turns the hard parts of Excel (lookups, pivot tables, conditional sums, cleaning data) into guided wizards. Turkish UI; formulas work with both Turkish and English function names.
+> *English summary:* Paxcel is a desktop spreadsheet for Windows (also runs in the browser) that opens Excel files, saves to its own `.paxcel` format and exports back to `.xlsx`. It explains formulas in plain language, tells you why an error happened, and turns the hard parts of Excel (lookups, pivot tables, conditional sums, cleaning data) into guided wizards. Turkish UI; formulas work with both Turkish and English function names.
 
 ---
 
@@ -50,8 +50,8 @@ Excel kullanıcılarının en çok şikâyet ettiği konular üzerine tasarland�
 - **Açar:** `.paxcel`, `.xlsx`, `.xls`, `.ods`, `.csv`
 - **Kaydeder:** `.paxcel` (varsayılan)
 - **Dışa aktarır:** `.xlsx` (formüller, biçimler, birleştirmeler, sütun genişlikleri korunur), `.csv`, yazdır/PDF
-- Otomatik yedek: tarayıcı kapansa bile son çalışma geri yüklenebilir
-- Kurulabilir uygulama (PWA): masaüstüne kurulunca `.paxcel` dosyaları çift tıkla açılır, çevrimdışı çalışır
+- Otomatik yedek: uygulama beklenmedik şekilde kapansa bile son çalışma geri yüklenebilir
+- Windows masaüstü uygulaması: `.paxcel` dosyaları çift tıkla açılır, internet gerektirmez (web sürümü PWA olarak da kurulabilir)
 
 **Hazır şablonlar:** aylık bütçe, stok takibi, not çizelgesi, satış raporu.
 
@@ -60,9 +60,37 @@ Excel kullanıcılarının en çok şikâyet ettiği konular üzerine tasarland�
   <img src="docs/ekran-karanlik.jpg" alt="Koyu tema, grafik ve formül açıklaması" width="49%">
 </p>
 
-## Çalıştırma
+## İndir ve kur (Windows)
 
-Derleme adımı yoktur; düz HTML, CSS ve JavaScript'tir. Herhangi bir statik sunucu yeterli:
+1. [Releases](https://github.com/bugrahantasgoz/paxcel/releases) sayfasından en son `Paxcel-Kurulum-x.y.z.exe` dosyasını indirin.
+2. Çalıştırıp kurulum sihirbazını izleyin. Masaüstüne ve Başlat menüsüne **Paxcel** kısayolu eklenir.
+3. Artık `.paxcel` dosyaları çift tıklayınca Paxcel'de açılır. Excel dosyalarında (`.xlsx`, `.xls`, `.ods`, `.csv`) varsayılan programınız değişmez; Paxcel sağ tık → **Birlikte aç** listesinde yer alır.
+
+Masaüstü uygulamasında Windows'un kendi Aç/Kaydet pencereleri kullanılır, kaydedilmemiş değişiklik varken kapatınca "Kaydet / Kaydetme / İptal" sorulur, uygulama açıkken başka bir dosyaya çift tıklanırsa yeni pencerede açılır. İnternet bağlantısı gerekmez.
+
+> Kurulum dosyası kod imzalı olmadığından Windows SmartScreen ilk açılışta uyarı gösterebilir: **Ek bilgi → Yine de çalıştır**.
+
+### Masaüstü uygulamasını kaynaktan derleme
+
+[Node.js](https://nodejs.org/) gerekir.
+
+```powershell
+npm install
+```
+
+```powershell
+npm start
+```
+
+```powershell
+npm run dist
+```
+
+`npm start` uygulamayı geliştirme modunda açar; `npm run dist` kurulum dosyasını `dist/` klasörüne üretir. Depoya `v1.0.0` gibi bir etiket gönderildiğinde GitHub Actions kurulum dosyasını otomatik derleyip Releases sayfasına ekler.
+
+## Tarayıcıda çalıştırma
+
+Web sürümünün derleme adımı yoktur; düz HTML, CSS ve JavaScript'tir. Herhangi bir statik sunucu yeterli:
 
 ```powershell
 npx serve .
@@ -148,11 +176,17 @@ js/
   templates.js        Hazır şablonlar
   ui.js               Şerit menü, panel, iletişim kutuları
   app.js              Uygulama, komutlar, dosya işlemleri
-sw.js                 Çevrimdışı önbellek
-manifest.webmanifest  PWA ve dosya ilişkilendirme
+desktop/
+  main.js             Masaüstü uygulaması (Electron): pencere, dosya açma/kaydetme
+  preload.js          Sayfa ile masaüstü arasındaki güvenli köprü
+  make-icons.js       SVG simgelerden .ico üretir (npm run icons)
+build/                Kurulum simgeleri ve "Birlikte aç" kayıt betiği
+vendor/               Kütüphaneler (internet olmadan çalışsın diye yerel)
+sw.js                 Çevrimdışı önbellek (web sürümü)
+manifest.webmanifest  PWA ve dosya ilişkilendirme (web sürümü)
 ```
 
-Kullanılan kütüphaneler (CDN): [xlsx-js-style](https://github.com/gitbrent/xlsx-js-style) (Excel okuma/yazma), [Chart.js](https://www.chartjs.org/) (grafikler), [Lucide](https://lucide.dev/) (simgeler).
+Kullanılan kütüphaneler: [Electron](https://www.electronjs.org/) (masaüstü uygulaması), [xlsx-js-style](https://github.com/gitbrent/xlsx-js-style) (Excel okuma/yazma), [Chart.js](https://www.chartjs.org/) (grafikler), [Lucide](https://lucide.dev/) (simgeler).
 
 ## Lisans
 

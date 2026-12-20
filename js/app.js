@@ -30,8 +30,11 @@
       this.grid.on('select', () => this.onSelect());
       this.afterLoad();
 
-      // dosya ile açıldıysa (PWA dosya ilişkilendirmesi)
+      // dosya ile açıldıysa (masaüstü uygulaması ya da PWA dosya ilişkilendirmesi)
       let launched = false;
+      if (window.paxDesktop) {
+        launched = await this.initDesktop();
+      }
       if ('launchQueue' in window) {
         window.launchQueue.setConsumer(async (params) => {
           if (!params.files || !params.files.length) return;
@@ -129,6 +132,7 @@
       const el = document.getElementById('doc-title');
       if (el && document.activeElement !== el) el.value = name.replace(/\.paxcel$/i, '');
       document.getElementById('save-state').textContent = this.wb.dirty ? 'Kaydedilmedi' : this.fileHandle || this.fileName ? 'Kaydedildi' : '';
+      if (window.paxDesktop) window.paxDesktop.setDirty(this.wb.dirty);
     },
 
     /* ======================= Biçim yardımcıları ======================= */
@@ -419,6 +423,7 @@
       this.grid.readTheme();
       this.grid.render();
       this.charts.rebuildAll();
+      this.syncDesktopTheme();
     },
 
     toggleLocale() {
@@ -605,6 +610,7 @@
         this.loadFile(f, null);
       });
       window.addEventListener('beforeunload', (e) => {
+        if (window.paxDesktop) return; // masaüstünde kapanma sorusunu ana süreç sorar
         if (this.wb.dirty) { this.autosaveNow(); e.preventDefault(); e.returnValue = ''; }
       });
       // başlık (dosya adı) düzenleme
@@ -624,8 +630,39 @@
       window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (ev) => {
         if (localStorage.getItem('px-theme')) return;
         document.documentElement.dataset.theme = ev.matches ? 'dark' : 'light';
-        this.grid.readTheme(); this.grid.render(); this.charts.rebuildAll();
+        this.grid.readTheme(); this.grid.render(); this.charts.rebuildAll(); this.syncDesktopTheme();
       });
+    },
+
+    /* ======================= Masaüstü uygulaması ======================= */
+    async initDesktop() {
+      const D = window.paxDesktop;
+      document.documentElement.classList.add('desktop', 'desktop-' + D.platform);
+      this.syncDesktopTheme();
+      D.onCloseRequest(async (mode) => {
+        if (mode === 'save') {
+          await this.save(false);
+          if (this.wb.dirty) return; // kaydetme iptal edildi: pencere açık kalır
+        }
+        await IO.kvSet('autosave', null);
+        D.closeNow();
+      });
+      const f = await D.launchFile();
+      if (!f) return false;
+      if (f.error) { this.ui.toast('Dosya açılamadı: ' + f.error, 'error', 6000); return false; }
+      await this.loadDesktopFile(f);
+      return true;
+    },
+
+    loadDesktopFile(f) {
+      return this.loadFile(new File([f.data], f.name), { desktopPath: f.path, name: f.name });
+    },
+
+    syncDesktopTheme() {
+      if (!window.paxDesktop) return;
+      const cs = getComputedStyle(document.getElementById('topbar'));
+      const hex = (c) => '#' + (c.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('');
+      window.paxDesktop.setTheme(hex(cs.backgroundColor), hex(cs.color));
     },
 
     /* ======================= Dosya işlemleri ======================= */
@@ -643,6 +680,13 @@
     },
 
     async openDialog() {
+      if (window.paxDesktop) {
+        try {
+          const r = await window.paxDesktop.openDialog();
+          if (r) await this.loadDesktopFile(r);
+        } catch (e) { this.ui.toast('Dosya açılamadı: ' + e.message, 'error'); }
+        return;
+      }
       if (window.showOpenFilePicker) {
         try {
           const [h] = await window.showOpenFilePicker({
@@ -686,7 +730,7 @@
         const blob = await IO.toPaxcel(this.wb);
         const name = this.fileName || this.baseName() + '.' + IO.EXT;
         const h = await IO.saveBlob(blob, name, IO.TYPES.paxcel, as ? null : this.fileHandle);
-        if (h === null && window.showSaveFilePicker) return; // iptal
+        if (h === null && IO.hasPicker) return; // iptal
         if (h) { this.fileHandle = h; this.fileName = h.name; this.wb.props.title = h.name.replace(/\.paxcel$/i, ''); }
         else this.fileName = name;
         this.wb.dirty = false;
@@ -704,7 +748,7 @@
       try {
         const { blob, warnings } = IO.toXlsx(this.wb);
         const h = await IO.saveBlob(blob, this.baseName() + '.xlsx', IO.TYPES.xlsx, null);
-        if (h === null && window.showSaveFilePicker) return;
+        if (h === null && IO.hasPicker) return;
         this.ui.toast('Excel dosyası oluşturuldu' + (warnings && warnings.length ? '. Not: ' + warnings.join(' ') : ''), warnings && warnings.length ? 'warn' : 'ok', warnings && warnings.length ? 7000 : 2500);
       } catch (e) {
         console.error(e);
@@ -716,7 +760,7 @@
       const csv = IO.toCSV(this.wb.sheet, Fmt.settings.locale === 'tr' ? ';' : ',');
       const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
       const h = await IO.saveBlob(blob, this.baseName() + ' - ' + this.wb.sheet.name + '.csv', IO.TYPES.csv, null);
-      if (h === null && window.showSaveFilePicker) return;
+      if (h === null && IO.hasPicker) return;
       this.ui.toast('CSV kaydedildi (yalnızca etkin sayfa)', 'ok');
     },
 
@@ -810,7 +854,7 @@
     },
 
     about() {
-      this.ui.modal('Paxcel hakkında', `<p><b>Paxcel</b> — tarayıcıda çalışan, kurulum gerektirmeyen, verilerinizi hiçbir sunucuya göndermeyen tablo uygulaması.</p><p class="muted">Dosya biçimi: .${IO.EXT} (sıkıştırılmış JSON). Excel (.xlsx/.xls/.ods) ve CSV açar; Excel ve CSV olarak dışa aktarır.</p>`, [{ label: 'Tamam', primary: true }]);
+      this.ui.modal('Paxcel hakkında', `<p><b>Paxcel</b> — Windows'ta masaüstü uygulaması olarak ya da tarayıcıda çalışan, verilerinizi hiçbir sunucuya göndermeyen tablo uygulaması.</p><p class="muted">Dosya biçimi: .${IO.EXT} (sıkıştırılmış JSON). Excel (.xlsx/.xls/.ods) ve CSV açar; Excel ve CSV olarak dışa aktarır.</p>`, [{ label: 'Tamam', primary: true }]);
     },
 
     /* ======================= Şablonlar ======================= */
