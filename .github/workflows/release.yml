@@ -25,6 +25,13 @@ jobs:
         with:
           name: Paxcel-Windows
           path: dist/*.exe
+      # Microsoft Store paketi: Partner Center'a yüklemek için bu çalıştırmanın
+      # "Artifacts" bölümünden indirilir (Store imzalar, Releases'e eklenmez).
+      - run: npm run dist:store
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Paxcel-Store
+          path: dist/*.appx
       - if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:

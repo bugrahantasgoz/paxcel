@@ -182,7 +182,8 @@ app.whenReady().then(async () => {
     if (!full.startsWith(ROOT)) return new Response('Yasak', { status: 403 });
     return net.fetch(pathToFileURL(full).toString());
   });
-  app.setAppUserModelId('com.paxcel.app');
+  // Store (MSIX) sürümünde kimliği paket belirler; elle değiştirmek görev çubuğu gruplamasını bozar.
+  if (!process.windowsStore) app.setAppUserModelId('com.paxcel.app');
 
   if (SELFTEST) return require('./selftest')(createWindow, filesFromArgv(process.argv)[0]);
 

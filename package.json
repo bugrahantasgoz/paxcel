@@ -12,7 +12,8 @@
     "start": "electron .",
     "icons": "electron desktop/make-icons.js",
     "dist": "electron-builder --win",
-    "dist:dir": "electron-builder --win --dir"
+    "dist:dir": "electron-builder --win --dir",
+    "dist:store": "electron-builder --win appx --x64 --publish never"
   },
   "build": {
     "appId": "com.paxcel.app",
@@ -21,6 +22,9 @@
     "directories": {
       "output": "dist",
       "buildResources": "build"
+    },
+    "toolsets": {
+      "winCodeSign": "1.1.0"
     },
     "files": [
       "index.html",
@@ -67,6 +71,22 @@
       ],
       "language": "1055",
       "include": "build/installer.nsh"
+    },
+    "appx": {
+      "identityName": "Paxcel",
+      "publisher": "CN=PARTNER-CENTER-YAYINCI-KIMLIGI",
+      "publisherDisplayName": "bugrahantasgoz",
+      "applicationId": "Paxcel",
+      "displayName": "Paxcel",
+      "backgroundColor": "transparent",
+      "languages": [
+        "tr-TR",
+        "en-US"
+      ],
+      "minVersion": "10.0.17763.0",
+      "maxVersionTested": "10.0.26100.0",
+      "customExtensionsPath": "build/appx-extensions.xml",
+      "artifactName": "Paxcel-Store-${version}.${ext}"
     }
   },
   "devDependencies": {

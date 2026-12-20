@@ -1,0 +1,15 @@
+
+          <!-- Excel dosyaları: Paxcel yalnızca "Birlikte aç" listesine eklenir,
+               varsayılan program kullanıcı seçmedikçe değişmez. -->
+          <uap:Extension Category="windows.fileTypeAssociation">
+            <uap:FileTypeAssociation Name="spreadsheet">
+              <uap:DisplayName>Hesap tablosu</uap:DisplayName>
+              <uap:SupportedFileTypes>
+                <uap:FileType>.xlsx</uap:FileType>
+                <uap:FileType>.xlsm</uap:FileType>
+                <uap:FileType>.xls</uap:FileType>
+                <uap:FileType>.ods</uap:FileType>
+                <uap:FileType>.csv</uap:FileType>
+              </uap:SupportedFileTypes>
+            </uap:FileTypeAssociation>
+          </uap:Extension>

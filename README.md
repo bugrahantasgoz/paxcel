@@ -68,7 +68,7 @@ Excel kullanıcılarının en çok şikâyet ettiği konular üzerine tasarland�
 
 Masaüstü uygulamasında Windows'un kendi Aç/Kaydet pencereleri kullanılır, kaydedilmemiş değişiklik varken kapatınca "Kaydet / Kaydetme / İptal" sorulur, uygulama açıkken başka bir dosyaya çift tıklanırsa yeni pencerede açılır. İnternet bağlantısı gerekmez.
 
-> Kurulum dosyası kod imzalı olmadığından Windows SmartScreen ilk açılışta uyarı gösterebilir: **Ek bilgi → Yine de çalıştır**.
+> Kurulum dosyası kod imzalı olmadığından tarayıcı indirirken, Windows SmartScreen de ilk açılışta uyarı gösterebilir. Edge'de indirilen dosyanın **⋯ → Sakla → Yine de sakla**, açılışta **Ek bilgi → Yine de çalıştır** seçeneklerini kullanın. Store sürümü yayınlandığında bu uyarılar çıkmaz.
 
 ### Masaüstü uygulamasını kaynaktan derleme
 
@@ -87,6 +87,31 @@ npm run dist
 ```
 
 `npm start` uygulamayı geliştirme modunda açar; `npm run dist` kurulum dosyasını `dist/` klasörüne üretir. Depoya `v1.0.0` gibi bir etiket gönderildiğinde GitHub Actions kurulum dosyasını otomatik derleyip Releases sayfasına ekler.
+
+### Microsoft Store'da yayınlama
+
+Store'dan kurulan uygulamayı Microsoft imzalar. Bu yüzden indirirken ya da açarken "güvenilmeyen uygulama" uyarısı çıkmaz, güncellemeler de otomatik gelir.
+
+1. [Microsoft Store geliştirici hesabı](https://storedeveloper.microsoft.com/) açın (bireysel hesap).
+2. Partner Center'da **Uygulamalar ve oyunlar → Yeni ürün → MSIX veya PWA uygulaması** seçeneğiyle **Paxcel** adını ayırın.
+3. Uygulamanın **Ürün yönetimi → Ürün kimliği** sayfasındaki üç değeri `package.json` içindeki `build.appx` bölümüne yazın:
+
+   | Partner Center | `package.json` |
+   |---|---|
+   | `Package/Identity/Name` | `identityName` |
+   | `Package/Identity/Publisher` (`CN=...` ile başlar) | `publisher` |
+   | `Package/Properties/PublisherDisplayName` | `publisherDisplayName` |
+
+4. Store paketini derleyin. Paket `dist/Paxcel-Store-x.y.z.appx` olarak oluşur. Bunun yerine bir sürüm etiketi gönderdiğinizde GitHub Actions çalıştırmasının **Artifacts** bölümündeki `Paxcel-Store` dosyasını da kullanabilirsiniz.
+
+   ```powershell
+   npm run dist:store
+   ```
+
+5. Yeni bir gönderim oluşturun ve **Paketler** adımında `.appx` dosyasını yükleyin. Ekran görüntüleri için `docs/` klasöründeki görselleri kullanabilirsiniz.
+6. Store `runFullTrust` yetkisi için gerekçe isterse şunu yazabilirsiniz: *"Paxcel, Electron ile yazılmış bir masaüstü uygulamasıdır; kullanıcının seçtiği dosyaları açıp kaydetmek için tam masaüstü erişimi gerekir."*
+
+Paket imzasızdır; Store onaydan sonra kendisi imzalar. Bu yüzden `.appx` dosyası çift tıklanarak doğrudan kurulamaz, yalnızca Partner Center'a yüklenir.
 
 ## Tarayıcıda çalıştırma
 
@@ -179,8 +204,10 @@ js/
 desktop/
   main.js             Masaüstü uygulaması (Electron): pencere, dosya açma/kaydetme
   preload.js          Sayfa ile masaüstü arasındaki güvenli köprü
-  make-icons.js       SVG simgelerden .ico üretir (npm run icons)
+  make-icons.js       SVG simgelerden .ico ve Store görsellerini üretir (npm run icons)
 build/                Kurulum simgeleri ve "Birlikte aç" kayıt betiği
+  appx/               Microsoft Store karo ve logo görselleri
+  appx-extensions.xml Store paketinde Excel dosyaları için "Birlikte aç" kaydı
 vendor/               Kütüphaneler (internet olmadan çalışsın diye yerel)
 sw.js                 Çevrimdışı önbellek (web sürümü)
 manifest.webmanifest  PWA ve dosya ilişkilendirme (web sürümü)
