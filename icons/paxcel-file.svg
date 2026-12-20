@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <path d="M120 32h200l112 112v304a32 32 0 0 1-32 32H120a32 32 0 0 1-32-32V64a32 32 0 0 1 32-32z" fill="#ffffff" stroke="#1a73e8" stroke-width="16"/>
+  <path d="M320 32v112h112" fill="#d3e3fd" stroke="#1a73e8" stroke-width="16" stroke-linejoin="round"/>
+  <rect x="136" y="232" width="240" height="176" rx="14" fill="#1a73e8"/>
+  <text x="256" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="96" font-weight="700" fill="#fff" text-anchor="middle">PX</text>
+</svg>

@@ -1,0 +1,38 @@
+{
+  "name": "Paxcel — Kolay tablo uygulaması",
+  "short_name": "Paxcel",
+  "description": "Excel dosyalarını açan, formülleri Türkçe açıklayan, kurulum gerektirmeyen tablo uygulaması.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#f6f8fb",
+  "theme_color": "#1a73e8",
+  "lang": "tr",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": { "application/x-paxcel": [".paxcel"] },
+      "icons": [{ "src": "icons/paxcel-file.svg", "sizes": "any", "type": "image/svg+xml" }],
+      "launch_type": "single-client"
+    },
+    {
+      "action": "./",
+      "accept": {
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+        "application/vnd.ms-excel": [".xls"],
+        "application/vnd.oasis.opendocument.spreadsheet": [".ods"],
+        "text/csv": [".csv"]
+      },
+      "launch_type": "single-client"
+    }
+  ],
+  "launch_handler": { "client_mode": "focus-existing" }
+}

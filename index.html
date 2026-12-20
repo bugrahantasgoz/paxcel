@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paxcel</title>
+  <meta name="description" content="Paxcel — Excel dosyalarını açan, formülleri Türkçe açıklayan, kurulum gerektirmeyen tablo uygulaması.">
+  <meta name="theme-color" content="#1a73e8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Kütüphaneler (CDN): Excel okuma/yazma, grafikler, simgeler -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <!-- Paxcel -->
+  <script src="js/util.js" defer></script>
+  <script src="js/format.js" defer></script>
+  <script src="js/formula.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/functions.js" defer></script>
+  <script src="js/model.js" defer></script>
+  <script src="js/explain.js" defer></script>
+  <script src="js/features.js" defer></script>
+  <script src="js/io.js" defer></script>
+  <script src="js/grid.js" defer></script>
+  <script src="js/charts.js" defer></script>
+  <script src="js/pivot.js" defer></script>
+  <script src="js/templates.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div id="app" class="loading">
+    <header id="topbar">
+      <div class="brand" title="Paxcel">
+        <img src="icons/icon.svg" alt="" width="26" height="26">
+        <span>Paxcel</span>
+      </div>
+      <input id="doc-title" class="doc-title" value="Adsız" aria-label="Çalışma kitabı adı" spellcheck="false">
+      <span id="save-state" class="save-state"></span>
+      <div class="top-actions">
+        <button class="icon-btn" id="undo-btn" title="Geri al (Ctrl+Z)"><i data-lucide="undo-2"></i></button>
+        <button class="icon-btn" id="redo-btn" title="Yinele (Ctrl+Y)"><i data-lucide="redo-2"></i></button>
+        <button class="icon-btn" id="save-btn" title="Kaydet (Ctrl+S)"><i data-lucide="save"></i></button>
+        <span class="sep"></span>
+        <button class="icon-btn" id="theme-btn" title="Karanlık / aydınlık mod"><i data-lucide="sun-moon"></i></button>
+        <button class="icon-btn" id="help-btn" title="Klavye kısayolları"><i data-lucide="keyboard"></i></button>
+      </div>
+    </header>
+
+    <nav id="ribbon">
+      <div id="ribbon-tabs" class="ribbon-tabs" role="tablist"></div>
+      <div id="ribbon-body" class="ribbon-body"></div>
+    </nav>
+
+    <div id="formula-bar">
+      <input id="name-box" class="name-box" value="A1" aria-label="Ad kutusu: hücre adresi veya ad yazıp Enter'a basın" spellcheck="false">
+      <button id="fx-btn" class="fx-btn" title="Fonksiyon ekle"><i>fx</i></button>
+      <textarea id="fx-input" class="fx-input" rows="1" spellcheck="false" aria-label="Formül çubuğu"></textarea>
+      <button id="fx-explain" class="fx-explain" title="Formül açıklamasını göster (akıllı panel)"><i data-lucide="sparkles"></i></button>
+    </div>
+
+    <main id="main">
+      <div id="grid-host" class="grid-host"></div>
+      <aside id="side-panel" class="side-panel" aria-label="Akıllı panel"></aside>
+    </main>
+
+    <footer id="bottombar">
+      <div id="sheet-tabs" class="sheet-tabs"></div>
+      <div id="status-hint" class="status-hint"></div>
+      <div id="status-stats" class="status-stats"></div>
+      <div class="zoom">
+        <button class="icon-btn small" id="zoom-out" title="Uzaklaştır"><i data-lucide="minus"></i></button>
+        <input type="range" id="zoom-range" min="50" max="250" step="10" value="100" aria-label="Yakınlaştırma">
+        <button class="icon-btn small" id="zoom-in" title="Yakınlaştır"><i data-lucide="plus"></i></button>
+        <span id="zoom-val">100%</span>
+      </div>
+    </footer>
+    <div class="drop-overlay"><div><i data-lucide="file-down"></i><p>Açmak için dosyayı bırakın<br><small>.paxcel · .xlsx · .xls · .ods · .csv</small></p></div></div>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="print-area"></div>
+  <noscript>Paxcel'in çalışması için JavaScript gereklidir.</noscript>
+  <script>
+    // simgeleri ilk yüklemede çiz
+    window.addEventListener('DOMContentLoaded', function () { if (window.lucide) lucide.createIcons(); });
+  </script>
+</body>
+</html>
